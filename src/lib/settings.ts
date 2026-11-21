@@ -2,7 +2,7 @@ import { persisted } from 'svelte-local-storage-store';
 import { get } from 'svelte/store';
 
 const DEFAULT_PREFERENCES = {
-	version: 8,
+	version: 9,
 	locale: undefined as string | undefined,
 	country: 'world',
 	currency: 'USD',
@@ -21,7 +21,13 @@ const DEFAULT_PREFERENCES = {
 	displayPricesInSearch: true,
 	productSidebarVisible: true,
 
-	hideModeratorTools: false
+	hideModeratorTools: false,
+
+	// External knowledge panel sources the user turned on, keyed by source id.
+	// A provider is only contacted once its source is enabled.
+	externalSources: {
+		enabled: {} as Record<string, boolean>
+	}
 };
 
 type Preferences = typeof DEFAULT_PREFERENCES;
@@ -31,6 +37,25 @@ export function getLanguageCode(locale: string | undefined): string {
 }
 
 export const preferences = persisted('preferences', DEFAULT_PREFERENCES);
+
+/** Id of the external sources card in Settings, so product pages can link to it. */
+export const EXTERNAL_SOURCES_SETTINGS_ID = 'external-sources';
+
+/** Whether the user turned this external source on. Sources are off by default. */
+export function isExternalSourceEnabled(prefs: Preferences, sourceId: string): boolean {
+	return prefs.externalSources?.enabled?.[sourceId] === true;
+}
+
+/** Turn one external source on or off, keeping the user's other choices. */
+export function setExternalSourceEnabled(sourceId: string, enabled: boolean) {
+	preferences.update((current) => ({
+		...current,
+		externalSources: {
+			...current.externalSources,
+			enabled: { ...current.externalSources?.enabled, [sourceId]: enabled }
+		}
+	}));
+}
 
 export function runPreferencesMigrations() {
 	let prefs = get(preferences);
@@ -147,6 +172,16 @@ const MIGRATIONS: {
 			const legacyPreferences = preferences as Preferences & { moderator?: boolean };
 			delete legacyPreferences.moderator;
 			legacyPreferences.hideModeratorTools = false;
+			return preferences;
+		}
+	},
+	{
+		// External knowledge panel sources are opt-in, per source.
+		version: 9,
+		upgrade: (preferences) => {
+			if (preferences.externalSources?.enabled == null) {
+				preferences.externalSources = { enabled: {} };
+			}
 			return preferences;
 		}
 	}
