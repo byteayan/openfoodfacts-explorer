@@ -18,8 +18,9 @@ const NATIVE_PAGES = new Set([
 	'producers'
 ]);
 
-// These run their own scripts (filters, search, forms), so they only work on the main site
-const MAIN_SITE_PAGES = new Set(['data', 'faq', 'partners', 'presskit']);
+// These run their own scripts (filters, search, forms), so they only work on the main site.
+// The FAQ has its own route, rendered from openfoodfacts-web's Markdown.
+const MAIN_SITE_PAGES = new Set(['data', 'partners', 'presskit']);
 
 export const load: PageLoad = async ({ fetch, params, url }) => {
 	const language = getLanguageCode(parseUrlLocation(url.pathname)?.language ?? getLocale());

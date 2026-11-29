@@ -1225,5 +1225,18 @@
 	},
 	"static_iframe": {
 		"load_failed": "Failed to load content."
+	},
+	"faq": {
+		"title": "Frequently asked questions",
+		"intro": "Answers to common questions about Open Food Facts, the app, the scores and the data.",
+		"search_label": "Search the FAQ",
+		"search_placeholder": "Search a question or a word",
+		"no_results": "No question matches your search.",
+		"fallback_notice": "Not translated yet, shown in English.",
+		"help_translate": "Help translate",
+		"suggest_question": "Suggest a question",
+		"edit_on_github": "Edit these answers on GitHub",
+		"preview_notice": "Preview of the {ref} branch of openfoodfacts-web. This content is not published yet.",
+		"topics": "Topics"
 	}
 }
